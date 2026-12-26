@@ -1,0 +1,29 @@
+{
+  "name": "@coldseal/quantum",
+  "version": "0.2.0",
+  "description": "Post-quantum (XMSS) accounts for Coldseal on Solana devnet. Unaudited.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    "./client": "./client/index.mjs"
+  },
+  "scripts": {
+    "build": "cargo build-sbf --arch v3 --manifest-path program/Cargo.toml && cargo build --release -p coldseal-quantum-signer",
+    "test": "node --test tests/quantum.test.mjs",
+    "demo:devnet": "node scripts/demo.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@coldseal/program": "github:coldseal-hq/coldseal-program",
+    "@solana/web3.js": "1.98.4"
+  },
+  "devDependencies": {
+    "@solana/kit": "8.7.0",
+    "litesvm": "1.6.5"
+  },
+  "overrides": {
+    "toml": "^5.0.1"
+  }
+}

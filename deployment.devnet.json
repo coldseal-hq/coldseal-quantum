@@ -1,0 +1,26 @@
+{
+  "cluster": "devnet",
+  "programId": "GzK3ruDaTqy9aK6ruYatbBsyVjNFMi1e2XUYPy7H4dcp",
+  "mint": "E6oSkhnREYeBLDVFwyCC1cmvB3iMwknLUzwzN1ZK9L3S",
+  "config": "HxP6qham1miLvFwH2pFLxqnGuSRAET6J9PkEEjZpY8AE",
+  "vault": "ERwkMhKS8Ui5gGd1tLRwpQ1StpKbJkSRsNRnHPQnovbQ",
+  "vaultToken": "CzDsRPn5Q41jpEGFJtAfN9tEhHm29EiStTsagBxta2oM",
+  "bond": "1000000",
+  "markets": [
+    {
+      "id": 0,
+      "symbol": "SOL-PERP",
+      "address": "8hT5HmfnLr7LhKT6t8dDP5MxKPRJ8B14Ne13rn8kWmzY"
+    },
+    {
+      "id": 1,
+      "symbol": "ETH-PERP",
+      "address": "5MPW39kkJC39PcpM6UXi6WGhsgCCivS1VrukUdoKFqAr"
+    },
+    {
+      "id": 2,
+      "symbol": "BTC-PERP",
+      "address": "p5SUeqAwqyQtZyaMSeTuULusaVB7SWVKwdBCZXydVRt"
+    }
+  ]
+}

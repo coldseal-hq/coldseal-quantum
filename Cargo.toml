@@ -1,8 +1,8 @@
-[package]
-name = "coldseal-quantum"
-version = "0.1.0"
-edition = "2021"
-description = "Design and signer safety rules for post-quantum position keys in Coldseal"
-publish = false
+[workspace]
+members = ["program", "signer"]
+resolver = "2"
 
-[dependencies]
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1

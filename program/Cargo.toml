@@ -1,0 +1,16 @@
+[package]
+name = "coldseal-quantum"
+version = "0.2.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Lets a post-quantum (XMSS) key own a Coldseal account on Solana. Unaudited, devnet only."
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+solana-program = "3"
+solana-xmss = "=0.1.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))', 'cfg(feature, values("custom-heap", "custom-panic"))'] }

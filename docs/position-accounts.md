@@ -1,41 +1,40 @@
-# Post-quantum position accounts
-
-**Status: design. Nothing here is integrated into the Coldseal program.** Positions on devnet belong to ordinary wallet keys.
+# Post-quantum accounts
 
 ## Why
 
-Solana wallets sign with Ed25519, which a large enough quantum computer could break. Coldseal aims to give each position its own hash-based key.
+Solana wallets sign with Ed25519, which a large enough quantum computer could break. Here, ownership of funds and positions depends on hash functions instead.
 
-## Candidate
+## Signature scheme
 
-[XMSS for Vector](https://github.com/blueshift-gg/vector-xmss) by Blueshift, a third-party project its authors mark as **unaudited and not deployed**. Figures from its README, read in December 2026:
+[solana-xmss](https://github.com/blueshift-gg/solana-xmss): a tree of 256 one-time keys over Keccak-256. It is not RFC 8391 XMSS, and it is **unaudited**.
 
 | Property | Value |
 |---|---|
 | Signatures per key | 256 |
-| Signature size | 1,037 bytes, against 64 for Ed25519 |
-| Compute to verify | 38.0K units, including the key advance |
-| Transaction format | needs V1 transactions |
+| Public key / signature | 41 / 1,037 bytes |
+| Compute for an execute transaction, measured on devnet | 62,000 to 75,000 units, including the Coldseal instruction |
 
-## Intended shape
+## What gets signed
 
-1. Opening a position creates a Vector account controlled by a fresh XMSS key.
-2. Every action on the position is authorized by that account.
-3. A relayer pays fees, so the main wallet does not appear.
-4. Before the last leaf, the account migrates to a new key.
+`sha256` over: a domain tag, this program, the state account, an expiry slot, the target program, every account with its writable flag, and the instruction data. Changing any of these breaks the signature.
 
-## Signer rules
+## Rules enforced on chain
 
-Using a leaf twice can let an attacker forge signatures. The library in `src/` models these rules:
+- Leaves only move forward, so a signature runs once.
+- Skipping leaves is allowed, so a failed or expired transaction never locks the key.
+- The last leaf can only rotate to a new key.
+- Only the authority signs the inner instruction.
 
-- Save the leaf as used before signing.
-- Keep one signature in flight. If it is dropped, send the same bytes again.
-- Keep the last leaf for migration.
-- Never restore an old copy of the signer state.
+## Cost per key
 
-## Open problems
+A trade needs a commit and a reveal, so opening and closing a position uses four signatures. Rotate before the key runs out.
 
-- **Deadlines.** A sealed order today names its batch. A signed commit that misses that batch fails for good, and the leaf cannot safely sign a replacement. One proposal is for the program to assign the batch when the commit lands.
-- **Two signatures per order.** Commit and reveal each need one, so a key covers at most 127 sealed orders before migrating. Allowing anyone to submit the reveal data, checked against the hash, would avoid the second signature.
-- **Relayer trust.** A relayer can delay or refuse. More than one is needed.
-- **Partial protection.** Fee payments and Solana consensus still use classical cryptography.
+## Limits
+
+- **Upgrade authority.** This program and the Coldseal program can be upgraded by an Ed25519 key. Whoever holds it can change the rules, so protection is not post-quantum until upgrades are removed.
+- **Fees and consensus** still use classical cryptography.
+- **Not private.** The fee payer is visible and can be linked. There is no relayer service yet.
+- **Unused signatures.** A signed instruction that has not run can still be submitted by anyone who has it, until it expires or a later leaf is used.
+- **Key reuse.** Rotating back to an earlier key would reopen used leaves. Always rotate to a new one.
+- **Signer state.** The key file records spent leaves. Losing it loses access; restoring an old copy is unsafe.
+- **Faucet.** It pays wallets only, so test tokens are moved to the authority from a wallet.
